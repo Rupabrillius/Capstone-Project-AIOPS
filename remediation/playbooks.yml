@@ -1,0 +1,36 @@
+playbooks:
+  - name: payment_service_recovery
+    priority: P1
+    estimated_time: "8 minutes"
+    steps:
+      - step: 1
+        action: "Check connection pool utilization"
+        command: "curl -s http://payment-service:8080/metrics | grep pool_active"
+        expected: "pool_active_connections < pool_max_connections"
+      - step: 2
+        action: "Verify recent deployments"
+        command: "kubectl rollout history deployment/payment-service"
+        look_for: "changes to connection pool configuration"
+      - step: 3
+        action: "Rollback if config change detected"
+        command: "kubectl rollout undo deployment/payment-service"
+        verify: "curl -s http://payment-service:8080/health"
+      - step: 4
+        action: "Confirm SLO recovery"
+        command: "promtool query 'payment_slo_availability'"
+        expected: ">= 99.9%"
+
+  - name: cascade_isolation
+    priority: P1
+    estimated_time: "5 minutes"
+    steps:
+      - step: 1
+        action: "Enable circuit breaker on upstream services"
+        command: "kubectl patch configmap circuit-breaker --patch '{\"data\":{\"enabled\":\"true\"}}'"
+      - step: 2
+        action: "Verify traffic isolation"
+        command: "curl -s http://order-service:8080/circuit-breaker/status"
+        expected: "OPEN — upstream failures isolated"
+      - step: 3
+        action: "Monitor recovery"
+        command: "watch -n5 'curl -s http://localhost:7000/crisis/status | python3 -m json.tool'"

@@ -1,0 +1,41 @@
+runbooks:
+  - name: connection_pool_exhaustion
+    trigger: "connection_pool_usage > 90% AND recent_deployment"
+    confidence_required: 0.85
+    steps:
+      - action: identify_deployment
+        method: "correlate change_id with anomaly onset"
+      - action: rollback
+        target: "{{ affected_service }}"
+        strategy: progressive
+      - action: verify_recovery
+        check: "error_rate < 0.01 AND latency_p95 < 100ms"
+      - action: update_knowledge_base
+        pattern: "connection_pool_reduction_cascade"
+
+  - name: cascade_failure
+    trigger: "3+ services degraded within 5 minutes"
+    confidence_required: 0.80
+    steps:
+      - action: identify_root_service
+        method: "topology-aware correlation"
+      - action: circuit_breaker
+        target: "upstream callers of root service"
+      - action: rollback_root_service
+        strategy: progressive
+      - action: verify_cascade_resolved
+        check: "all downstream services recovered"
+
+  - name: slo_breach
+    trigger: "SLO burn_rate > 10x for 5 minutes"
+    confidence_required: 0.90
+    steps:
+      - action: identify_cause
+        method: "change correlation + anomaly detection"
+      - action: pause_deployments
+        scope: "affected service"
+      - action: scale_up
+        target: "{{ affected_service }}"
+        multiplier: 2
+      - action: investigate
+        escalate_if: "not resolved in 10 minutes"

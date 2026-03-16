@@ -1,0 +1,47 @@
+groups:
+  - name: capstone_crisis_alerts
+    rules:
+      - alert: SLOBurnRateHigh
+        expr: capstone_slo_availability < 99.5
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "SLO availability below target"
+          description: "Current availability {{ $value }}% is below 99.5% target"
+
+      - alert: AnomalyScoreHigh
+        expr: capstone_anomaly_score > 0.8
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High anomaly score detected"
+          description: "Anomaly score {{ $value }} exceeds threshold"
+
+      - alert: HighLatency
+        expr: capstone_slo_latency_p95_ms > 500
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "P95 latency exceeds 500ms"
+          description: "Current p95 latency is {{ $value }}ms"
+
+      - alert: CrisisActive
+        expr: capstone_crisis_phase > 0 and capstone_crisis_phase < 5
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Active crisis in progress"
+          description: "Crisis at phase {{ $value }}, resolution ongoing"
+
+      - alert: LowComplianceScore
+        expr: capstone_compliance_score < 90
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Compliance score below threshold"
+          description: "Current compliance score {{ $value }} is below 90"

@@ -1,0 +1,65 @@
+{
+  "description": "Sample telemetry events from SmartDine peak-hour crisis",
+  "events": [
+    {
+      "timestamp": "2024-01-12T19:18:00Z",
+      "service": "payment-service",
+      "env": "prod",
+      "version": "v2.8.1",
+      "change_id": "D-4721",
+      "owner": "payments-squad",
+      "metric": "latency_p95",
+      "value": 1800,
+      "unit": "ms",
+      "anomaly": true
+    },
+    {
+      "timestamp": "2024-01-12T19:18:30Z",
+      "service": "payment-service",
+      "env": "prod",
+      "version": "v2.8.1",
+      "change_id": "D-4721",
+      "owner": "payments-squad",
+      "metric": "error_rate",
+      "value": 0.34,
+      "unit": "ratio",
+      "anomaly": true
+    },
+    {
+      "timestamp": "2024-01-12T19:20:00Z",
+      "service": "order-service",
+      "env": "prod",
+      "version": "v5.1.0",
+      "change_id": "D-4718",
+      "owner": "orders-squad",
+      "metric": "error_rate",
+      "value": 0.21,
+      "unit": "ratio",
+      "anomaly": true
+    },
+    {
+      "timestamp": "2024-01-12T19:22:00Z",
+      "service": "kitchen-display",
+      "env": "prod",
+      "version": "v2.0.3",
+      "change_id": "D-4715",
+      "owner": "kitchen-squad",
+      "metric": "display_lag_seconds",
+      "value": 45,
+      "unit": "seconds",
+      "anomaly": true
+    },
+    {
+      "timestamp": "2024-01-12T19:23:12Z",
+      "service": "payment-service",
+      "env": "prod",
+      "version": "v2.7.3",
+      "change_id": "ROLLBACK-4721",
+      "owner": "aiops-automation",
+      "metric": "latency_p95",
+      "value": 45,
+      "unit": "ms",
+      "anomaly": false
+    }
+  ]
+}

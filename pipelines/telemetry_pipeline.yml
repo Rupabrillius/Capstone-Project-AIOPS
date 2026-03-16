@@ -1,0 +1,48 @@
+pipeline:
+  name: smartdine-telemetry-pipeline
+  version: "1.0"
+  mode: micro_batch
+
+stages:
+  - name: ingest
+    sources:
+      - prometheus_metrics
+      - application_logs
+      - distributed_traces
+      - deployment_events
+    batch_size: 1000
+    flush_interval_seconds: 5
+
+  - name: normalize
+    schema: opentelemetry_v1
+    identity_fields:
+      - service
+      - env
+      - version
+      - change_id
+      - owner
+    enrichment:
+      - topology_lookup
+      - trace_id_linkage
+      - owner_resolution
+
+  - name: quality_check
+    checks:
+      - schema_validation
+      - completeness
+      - freshness
+      - uniqueness
+    min_quality_score: 0.95
+
+  - name: correlate
+    window_seconds: 300
+    algorithm: temporal_topology_correlation
+    deduplication: true
+    noise_collapse_target: "5:1"
+
+  - name: route
+    destinations:
+      - anomaly_detection_engine
+      - dashboards
+      - long_term_storage
+      - incident_management

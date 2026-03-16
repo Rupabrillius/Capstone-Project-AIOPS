@@ -1,0 +1,63 @@
+{
+  "registry_version": "2.0.0",
+  "models": [
+    {
+      "name": "anomaly-detector-v3.2",
+      "type": "ensemble",
+      "stage": "production",
+      "accuracy": 0.94,
+      "components": ["statistical", "isolation_forest", "lstm_autoencoder"],
+      "training_data": "smartdine-telemetry-2023-Q4",
+      "last_retrained": "2024-01-10",
+      "governance": {
+        "bias_check": "passed",
+        "explainability": "SHAP",
+        "model_card": "published",
+        "owner": "ml-platform-team"
+      }
+    },
+    {
+      "name": "cascade-predictor-v2.1",
+      "type": "graph_neural_network",
+      "stage": "production",
+      "accuracy": 0.91,
+      "training_data": "smartdine-incident-graph-2023",
+      "last_retrained": "2024-01-08",
+      "governance": {
+        "bias_check": "passed",
+        "explainability": "feature_importance",
+        "model_card": "published",
+        "owner": "ml-platform-team"
+      }
+    },
+    {
+      "name": "auto-scaler-rl-v1.4",
+      "type": "reinforcement_learning",
+      "stage": "canary",
+      "accuracy": 0.88,
+      "training_data": "smartdine-scaling-events-2023",
+      "last_retrained": "2024-01-12",
+      "canary_traffic": "10%",
+      "governance": {
+        "bias_check": "N/A",
+        "explainability": "reward_function_logged",
+        "model_card": "draft",
+        "owner": "ml-platform-team"
+      }
+    },
+    {
+      "name": "incident-classifier-v4.0",
+      "type": "fine_tuned_llm",
+      "stage": "production",
+      "accuracy": 0.96,
+      "training_data": "2847 SmartDine incidents",
+      "last_retrained": "2024-01-05",
+      "governance": {
+        "bias_check": "passed",
+        "explainability": "attention_weights",
+        "model_card": "published",
+        "owner": "llmops-team"
+      }
+    }
+  ]
+}
